@@ -79,6 +79,16 @@ describe("folded label of a union value (#761)", () => {
     expect(foldedLabel(schema, suiteValue, "fullTestDefinition")).toBe("my suite");
   });
 
+  it("applies the display path of a union reached through a schemaReference", () => {
+    const schema = testDefinitionSchema();
+    schema.definition.fullTestDefinition = {
+      type: "schemaReference",
+      context: { taggedTestDefinition: withDisplayPath(schema.definition.fullTestDefinition, "testLabel") },
+      definition: { relativePath: "taggedTestDefinition" },
+    };
+    expect(foldedLabel(schema, suiteValue, "fullTestDefinition")).toBe("my suite");
+  });
+
   it("shows no label for an object that is not a union value", () => {
     expect(foldedLabel(testDefinitionSchema(), suiteValue, "fullTestDefinition.testCompositeActions")).toBe(null);
   });

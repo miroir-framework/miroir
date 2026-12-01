@@ -17,9 +17,13 @@ MiroirLoggerFactory.registerLoggerToStart(_miroirLoggerName, "UI").then((logger:
 
 /**
  * The typecheck facts about a union node that the folded label needs: the raw schema of the node
- * (the union itself, or a schemaReference to it) and the discriminator of the unfolded union.
+ * (the union itself, or a schemaReference to it), the union a schemaReference resolves to, and the
+ * discriminator of the unfolded union. `mlsTypeCheck` sets `resolvedReferenceSchemaInContext` on
+ * the keyMap entry of a schemaReference, though `KeyMapEntry` does not declare it.
  */
-export type FoldedDisplayUnionContext = Pick<KeyMapEntry, "rawSchema" | "discriminator">;
+export type FoldedDisplayUnionContext = Partial<Pick<KeyMapEntry, "rawSchema" | "discriminator">> & {
+  resolvedReferenceSchemaInContext?: MlElement;
+};
 
 function displayPathOf(schema: MlElement | undefined): string | string[] | undefined {
   return (schema as any)?.tag?.value?.display?.displayedAttributeValueWhenFolded;
@@ -96,7 +100,9 @@ export function getFoldedDisplayValue(
     }
   }
 
-  const unionSchema = unionContext?.rawSchema?.type == "union" ? unionContext.rawSchema : undefined;
+  const unionSchema = [unionContext?.rawSchema, unionContext?.resolvedReferenceSchemaInContext].find(
+    (candidate) => candidate?.type == "union",
+  );
   const unionPath = displayPathOf(unionSchema);
   if (unionPath) {
     const unionValue = resolveDisplayPath(unionPath, currentValue);
