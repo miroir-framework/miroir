@@ -1043,8 +1043,12 @@ export function MlObjectEditor(props: MlObjectEditorProps) {
   // // ##############################################################################################
   // // Get displayed value when object is folded using the shared utility function
   const foldedDisplayValue = useMemo(() => {
-    return getFoldedDisplayValue(localResolvedElementMlSchemaBasedOnValue, currentValueObjectAtKey);
-  }, [localResolvedElementMlSchemaBasedOnValue, currentValueObjectAtKey]);
+    return getFoldedDisplayValue(
+      localResolvedElementMlSchemaBasedOnValue,
+      currentValueObjectAtKey,
+      currentTypeCheckKeyMap,
+    );
+  }, [localResolvedElementMlSchemaBasedOnValue, currentValueObjectAtKey, currentTypeCheckKeyMap]);
 
   const unitTestKind = useMemo(
     () => getUnitTestKind(currentValueObjectAtKey),

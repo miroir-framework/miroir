@@ -118,11 +118,12 @@ const buildTreeFromObject = (
         
         // Get the schema for this array item
         // const itemSchema = typeCheckKeyMap?.[itemRootLessListKey]?.rawSchema;
-        const itemSchema = typeCheckKeyMap?.[itemRootLessListKey]?.resolvedSchema;
+        const itemKeyMapEntry = typeCheckKeyMap?.[itemRootLessListKey];
+        const itemSchema = itemKeyMapEntry?.resolvedSchema;
         
         // Try to get folded display value using the schema
         let displayName = `[${index}]`;
-        const foldedDisplayValue = getFoldedDisplayValue(itemSchema, item);
+        const foldedDisplayValue = getFoldedDisplayValue(itemSchema, item, itemKeyMapEntry);
         // log.info(`Outline: Processing array item at ${itemRootLessListKey}, foldedDisplayValue: ${foldedDisplayValue}, item:`, item, "itemSchema:", itemSchema,
         //   "typeCheckKeyMap",
         //   typeCheckKeyMap,
