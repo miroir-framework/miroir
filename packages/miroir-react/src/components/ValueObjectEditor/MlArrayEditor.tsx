@@ -673,8 +673,8 @@ export const MlArrayEditor: React.FC<MlArrayEditorProps> = (
   // ##############################################################################################
   // Get displayed value when array/tuple is folded using the shared utility function
   const foldedDisplayValue = useMemo(() => {
-    return getFoldedDisplayValue(currentTypeCheckKeyMap?.resolvedSchema, currentValue);
-  }, [currentTypeCheckKeyMap?.resolvedSchema, currentValue]);
+    return getFoldedDisplayValue(currentTypeCheckKeyMap?.resolvedSchema, currentValue, currentTypeCheckKeyMap);
+  }, [currentTypeCheckKeyMap, currentValue]);
 
   // ##############################################################################################
   const arrayItems: JSX.Element = useMemo(
