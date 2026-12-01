@@ -1,6 +1,6 @@
 /**
  * #761: the label of a folded union value. Typechecks a value against the Test Entity's real
- * `fullTestDefinition` union (discriminator `testType`), then asks for the folded label the way the
+ * `fullTestDefinition` union, then asks for the folded label the way the
  * value editor does, from the keyMap entry of the value.
  * Not reachable through MiroirTest: the label is a rendering detail of the value editor.
  */
@@ -59,16 +59,14 @@ function withDisplayPath(schema: any, path: string): any {
 }
 
 describe("folded label of a union value (#761)", () => {
-  it("shows the discriminator value of a discriminated union with no display tag", () => {
-    expect(foldedLabel(testDefinitionSchema(), suiteValue, "fullTestDefinition")).toBe(
-      "testCompositeActionSuite",
-    );
+  it("shows no label for a union with no display path, even with a discriminator", () => {
+    expect(foldedLabel(testDefinitionSchema(), suiteValue, "fullTestDefinition")).toBe(null);
   });
 
   it("applies the display path set on the union to the chosen branch", () => {
     const schema = testDefinitionSchema();
-    schema.definition.fullTestDefinition = withDisplayPath(schema.definition.fullTestDefinition, "testLabel");
-    expect(foldedLabel(schema, suiteValue, "fullTestDefinition")).toBe("my suite");
+    schema.definition.fullTestDefinition = withDisplayPath(schema.definition.fullTestDefinition, "testType");
+    expect(foldedLabel(schema, suiteValue, "fullTestDefinition")).toBe("testCompositeActionSuite");
   });
 
   it("prefers the display path of the chosen branch over the union's", () => {

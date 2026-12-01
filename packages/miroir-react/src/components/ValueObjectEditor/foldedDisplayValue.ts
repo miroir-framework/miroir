@@ -17,11 +17,11 @@ MiroirLoggerFactory.registerLoggerToStart(_miroirLoggerName, "UI").then((logger:
 
 /**
  * The typecheck facts about a union node that the folded label needs: the raw schema of the node
- * (the union itself, or a schemaReference to it), the union a schemaReference resolves to, and the
- * discriminator of the unfolded union. `mlsTypeCheck` sets `resolvedReferenceSchemaInContext` on
+ * (the union itself, or a schemaReference to it) and the union a schemaReference resolves to.
+ * `mlsTypeCheck` sets `resolvedReferenceSchemaInContext` on
  * the keyMap entry of a schemaReference, though `KeyMapEntry` does not declare it.
  */
-export type FoldedDisplayUnionContext = Partial<Pick<KeyMapEntry, "rawSchema" | "discriminator">> & {
+export type FoldedDisplayUnionContext = Partial<Pick<KeyMapEntry, "rawSchema">> & {
   resolvedReferenceSchemaInContext?: MlElement;
 };
 
@@ -48,34 +48,13 @@ function resolveDisplayPath(displayPath: string | string[], currentValue: any): 
 }
 
 /**
- * The value of the first discriminator attribute that the object carries as a primitive.
- * A discriminator is a single attribute name, or a list of names (or of alternative names).
- */
-function discriminatorValueOf(
-  discriminator: FoldedDisplayUnionContext["discriminator"],
-  currentValue: any,
-): any {
-  if (!discriminator || typeof currentValue !== "object" || Array.isArray(currentValue)) {
-    return null;
-  }
-  const names: string[] = (Array.isArray(discriminator) ? discriminator : [discriminator]).flat();
-  for (const name of names) {
-    const value = currentValue[name];
-    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-      return value;
-    }
-  }
-  return null;
-}
-
-/**
  * The label shown when an object or array is folded, or null when there is none.
  *
  * In order of precedence:
  * 1. the `tag.value.display.displayedAttributeValueWhenFolded` path of the resolved schema (for a
  *    union value, the chosen branch);
- * 2. that path on the union itself, when the value's node is a union (#761);
- * 3. the value of the union's discriminator attribute, when the value is an object (#761).
+ * 2. that path on the union itself, when the value's node is a union (#761), so that the union's
+ *    branches need not each repeat it.
  *
  * Paths are evaluated on the value, e.g. `"testType"` or `"actionParameters.actionType"`.
  *
@@ -104,15 +83,5 @@ export function getFoldedDisplayValue(
     (candidate) => candidate?.type == "union",
   );
   const unionPath = displayPathOf(unionSchema);
-  if (unionPath) {
-    const unionValue = resolveDisplayPath(unionPath, currentValue);
-    if (unionValue !== null) {
-      return unionValue;
-    }
-  }
-
-  return discriminatorValueOf(
-    unionContext?.discriminator ?? (unionSchema as any)?.discriminator,
-    currentValue,
-  );
+  return unionPath ? resolveDisplayPath(unionPath, currentValue) : null;
 }
