@@ -9,6 +9,7 @@ export {
   coerceDiagramCarriersToEntities,
   mlTypeToUml,
   sanitiseMermaidId,
+  classNameFromMermaidNodeId,
   type ClassDiagramOptions,
   type ClassInfo,
   type AttributeInfo,

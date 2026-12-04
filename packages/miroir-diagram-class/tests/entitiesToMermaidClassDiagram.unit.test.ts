@@ -19,6 +19,7 @@ import {
   buildEntityClickLinks,
   buildEntityVersionClickLinks,
   coerceDiagramCarriersToEntities,
+  classNameFromMermaidNodeId,
   type ClassDiagramOptions,
 } from "../src/2_domain/entitiesToMermaidClassDiagram.js";
 import {
@@ -871,5 +872,30 @@ describe("entitiesToMermaidErDiagram", () => {
     const diagram = entitiesToMermaidErDiagram([specialDef]);
     expect(diagram).toContain("My_Entity {");
     expect(diagram).not.toContain("My-Entity");
+  });
+});
+
+// ############################################################################
+// classNameFromMermaidNodeId: the click handler finds the class of a node by its SVG id
+// ############################################################################
+
+describe("classNameFromMermaidNodeId", () => {
+  it("reads the class name from a Mermaid 11 node id", () => {
+    expect(classNameFromMermaidNodeId("classId-Author-9")).toBe("Author");
+  });
+
+  it("reads the class name from a Mermaid 12 node id, prefixed by the render id", () => {
+    expect(classNameFromMermaidNodeId("miroir-class-diagram-3-classId-Author-0")).toBe("Author");
+  });
+
+  it("keeps underscores and digits of a sanitised class name", () => {
+    expect(classNameFromMermaidNodeId("miroir-class-diagram-12-classId-Entity_Version_2-4")).toBe(
+      "Entity_Version_2",
+    );
+  });
+
+  it("returns undefined for an id that is not a class node", () => {
+    expect(classNameFromMermaidNodeId("miroir-class-diagram-3")).toBeUndefined();
+    expect(classNameFromMermaidNodeId(null)).toBeUndefined();
   });
 });
