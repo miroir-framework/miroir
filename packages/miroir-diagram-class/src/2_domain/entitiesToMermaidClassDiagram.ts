@@ -174,6 +174,17 @@ export function sanitiseMermaidId(name: string): string {
 }
 
 /**
+ * Class name of a clickable class node, read from the node's SVG id.
+ *
+ * Mermaid 11 gives class nodes the id `classId-{ClassName}-{N}`; Mermaid 12 prefixes it
+ * with the render id: `{renderId}-classId-{ClassName}-{N}`. Both forms are accepted.
+ * Class names are sanitised (see sanitiseMermaidId), so they never contain `-`.
+ */
+export function classNameFromMermaidNodeId(nodeId: string | null | undefined): string | undefined {
+  return nodeId?.match(/(?:^|-)classId-([a-zA-Z0-9_]+)-\d+$/)?.[1];
+}
+
+/**
  * Map sanitised entity name → Entity UUID for diagram click navigation
  * to Entity detail reports (present-model authority).
  */

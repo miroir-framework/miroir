@@ -19,6 +19,7 @@ import { SvgToolbelt } from "svg-toolbelt";
 import "svg-toolbelt/dist/svg-toolbelt.css";
 import { MiroirLoggerFactory, LoggerInterface } from "@miroir-framework/core";
 import {
+  classNameFromMermaidNodeId,
   entitiesToMermaidClassDiagram,
   type ClassDiagramOptions,
   type MermaidDiagramEntity,
@@ -318,17 +319,16 @@ export const MermaidClassDiagram: React.FC<MermaidClassDiagramProps> = ({
     }
 
     // Attach click handlers to every node Mermaid marked as clickable.
-    // Mermaid sets class="node … clickable" and id="classId-{ClassName}-{N}" on those nodes.
+    // Mermaid sets class="node … clickable" and id="[{renderId}-]classId-{ClassName}-{N}" on those nodes.
     // We parse the class name from the id, look up the entity-definition UUID from
     // classClickLinks, and dispatch to onClassClick.
     const clickLinks = classClickLinksRef.current;
     if (clickLinks && Object.keys(clickLinks).length > 0) {
       const clickableNodes = el.querySelectorAll<SVGGElement>(".node.clickable");
       clickableNodes.forEach((node) => {
-        const nodeId = node.getAttribute("id"); // e.g. "classId-Author-9"
-        const match = nodeId?.match(/^classId-(.+)-\d+$/);
-        if (!match) return;
-        const className = match[1];
+        // e.g. "classId-Author-9" (Mermaid 11) or "miroir-class-diagram-3-classId-Author-0" (Mermaid 12)
+        const className = classNameFromMermaidNodeId(node.getAttribute("id"));
+        if (!className) return;
         const uuid = clickLinks[className];
         if (!uuid) return;
         node.style.cursor = "pointer";
