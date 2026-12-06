@@ -20,18 +20,18 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "mermaid": "12.2.0",
     "@miroir-framework/core": "*",
+    "mermaid": "12.4.0",
     "svg-toolbelt": "0.7.0"
   },
   "peerDependencies": {
-    "@mui/material": "5.17.1",
     "@miroir-framework/react": "*",
+    "@mui/material": "5.17.1",
     "react": ">=18.0.0"
   },
   "devDependencies": {
     "@types/react": "18.3.23",
     "tsup": "9.0.0",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   }
 }
