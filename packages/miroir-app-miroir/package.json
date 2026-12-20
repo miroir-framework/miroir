@@ -43,9 +43,9 @@
     "copyfiles": "2.4.1",
     "@miroir-framework/core": "*",
     "tsup": "9.0.0",
-    "tsx": "4.23.15",
-    "vite": "8.3.5",
-    "vitest": "5.0.5"
+    "tsx": "4.23.16",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   },
   "repository": {
     "type": "git",
